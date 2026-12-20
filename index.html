@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Nami Bern E Max 3 Official 😎😎😎😎</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: Canvas;
+      --fg: CanvasText;
+      --card-bg: color-mix(in srgb, Canvas 94%, CanvasText 6%);
+      --border: color-mix(in srgb, CanvasText 16%, transparent);
+      --accent: AccentColor;
+      --accent-fg: AccentColorText;
+      --muted: color-mix(in srgb, CanvasText 65%, Canvas 35%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      background: var(--card-bg);
+      color: var(--fg);
+    }
+
+    button.active,
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .best-banner {
+      background: var(--card-bg);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .best-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .store {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .city {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .price {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .actions {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Nami Bern E Max 3 Official 😎😎😎😎</h1>
+      <div class="tabs">
+        <button id="tab-all" class="active" type="button">כל המודעות</button>
+        <button id="tab-saved" type="button">שמירות (<span id="saved-count">0</span>)</button>
+      </div>
+    </header>
+
+    <section id="best-deal" class="best-banner" hidden></section>
+    <main id="listings" class="grid"></main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "nami_bern_e_max_3_saved_v1";
+    const FALLBACK_ITEMS = [
+      {
+        id: "sample-1",
+        model: "Nami Bern E Max 3",
+        store: "חנות דוגמה אילת",
+        city: "אילת",
+        price: 5490,
+        image: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80",
+        url: "#listing-1"
+      },
+      {
+        id: "sample-2",
+        model: "Nami Bern E Max 3",
+        store: "חנות דוגמה מרכז",
+        city: "תל אביב",
+        price: 6250,
+        image: "https://images.unsplash.com/photo-1571068316344-759bcb5f87fd?auto=format&fit=crop&w=800&q=80",
+        url: "#listing-2"
+      },
+      {
+        id: "sample-3",
+        model: "Nami Bern E Max 3",
+        store: "חנות דוגמה שרון",
+        city: "נתניה",
+        price: 6490,
+        image: "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=800&q=80",
+        url: "#listing-3"
+      }
+    ];
+
+    let allItems = [];
+    let viewMode = "all";
+
+    function getSavedIds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = JSON.parse(raw || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setSavedIds(ids) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function toggleSave(id) {
+      const ids = getSavedIds();
+      const idx = ids.indexOf(id);
+      if (idx >= 0) {
+        ids.splice(idx, 1);
+      } else {
+        ids.push(id);
+      }
+      setSavedIds(ids);
+      updateSavedCount();
+      render();
+    }
+
+    function updateSavedCount() {
+      const countEl = document.getElementById("saved-count");
+      if (countEl) {
+        countEl.textContent = String(getSavedIds().length);
+      }
+    }
+
+    function isValidItem(item) {
+      if (!item || typeof item !== "object") return false;
+      const modelText = String(item.model || "").toLowerCase();
+      const hasModel = modelText.includes("nami") && modelText.includes("max 3");
+      const priceNum = Number(item.price);
+      const hasPrice = Number.isFinite(priceNum) && priceNum > 0;
+      const imageUrl = String(item.image || "").trim();
+      const hasImage = /^https?:\/\//i.test(imageUrl);
+      return hasModel && hasPrice && hasImage;
+    }
+
+    function renderBestDeal(sortedItems) {
+      const banner = document.getElementById("best-deal");
+      if (!sortedItems.length) {
+        banner.hidden = true;
+        return;
+      }
+      const cheapest = sortedItems[0];
+      banner.hidden = false;
+      banner.innerHTML = "";
+
+      const title = document.createElement("div");
+      title.className = "best-title";
+      title.textContent = "החנות הכי זולה כרגע: " + cheapest.store + " (" + cheapest.city + ")";
+
+      const price = document.createElement("div");
+      price.textContent = "מחיר: ₪" + Number(cheapest.price).toLocaleString("he-IL");
+
+      banner.appendChild(title);
+      banner.appendChild(price);
+    }
+
+    function render() {
+      const container = document.getElementById("listings");
+      const savedIds = getSavedIds();
+
+      const filtered = allItems
+        .filter(isValidItem)
+        .filter((item) => viewMode === "all" || savedIds.includes(item.id))
+        .sort((a, b) => Number(a.price) - Number(b.price));
+
+      renderBestDeal(
+        allItems.filter(isValidItem).sort((a, b) => Number(a.price) - Number(b.price))
+      );
+
+      container.innerHTML = "";
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = viewMode === "saved" ? "אין עדיין מודעות שמורות." : "לא נמצאו מודעות עם תמונה.";
+        container.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const img = document.createElement("img");
+        img.src = item.image;
+        img.alt = item.store;
+        img.loading = "lazy";
+        img.addEventListener("error", () => {
+          card.remove();
+        });
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const store = document.createElement("div");
+        store.className = "store";
+        store.textContent = item.store;
+
+        const city = document.createElement("div");
+        city.className = "city";
+        city.textContent = item.city;
+
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = "₪" + Number(item.price).toLocaleString("he-IL");
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        const isSaved = savedIds.includes(item.id);
+        saveBtn.textContent = isSaved ? "שמור ✓" : "שמור";
+        if (isSaved) saveBtn.classList.add("primary");
+        saveBtn.addEventListener("click", () => toggleSave(item.id));
+
+        actions.appendChild(saveBtn);
+        body.appendChild(store);
+        body.appendChild(city);
+        body.appendChild(price);
+        body.appendChild(actions);
+
+        card.appendChild(img);
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+    }
+
+    async function loadItems() {
+      try {
+        const res = await fetch("./data.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("No external json");
+        const data = await res.json();
+        allItems = Array.isArray(data) ? data : FALLBACK_ITEMS;
+      } catch {
+        allItems = FALLBACK_ITEMS;
+      }
+      render();
+    }
+
+    document.getElementById("tab-all").addEventListener("click", () => {
+      viewMode = "all";
+      document.getElementById("tab-all").classList.add("active");
+      document.getElementById("tab-saved").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("tab-saved").addEventListener("click", () => {
+      viewMode = "saved";
+      document.getElementById("tab-saved").classList.add("active");
+      document.getElementById("tab-all").classList.remove("active");
+      render();
+    });
+
+    updateSavedCount();
+    loadItems();
+  </script>
+</body>
+</html>
